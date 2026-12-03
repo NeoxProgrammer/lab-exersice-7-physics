@@ -214,7 +214,7 @@ void ResolveCollisions(std::vector<HitPair> hits)
 
 		
 		Vector2 relativeVelocity = hit.b->vel - hit.a->vel;
-		Vector2 relativeNormal = Vector2Normalize(hit.mtv);
+		Vector2 relativeNormal = Vector2Normalize(hit.mtv) * -1.0f; // reverse to get the correct direction to match the github formula
 
 		if (Vector2DotProduct(relativeVelocity, relativeNormal) > 0.0f)
 		{
@@ -250,7 +250,7 @@ void ResolveCollisions(std::vector<HitPair> hits)
 
 		if (FloatEquals(jt, 0.0f))
 		{
-			return;
+			continue;
 		}
 
         Vector2 tangentImpulse; 
@@ -321,9 +321,16 @@ enum SceneType : int
     SCENE_BALL_PIT,
     SCENE_FRICTION,
     SCENE_IMPULSE,
+	SCENE_POOL_BALLS,
     //SCENE_AABB,       <-- Lab Exercise 8
     SCENE_COUNT
 };
+
+
+
+
+
+
 
 class CircleTestScene : public Scene
 {
@@ -480,6 +487,7 @@ public:
             wall_left.pos = { 0.0f, 400.0f };
             wall_left.collider.type = COLLIDER_TYPE_PLANE;
             wall_left.collider.normal = Vector2UnitX;
+            wall_left.coeff_restitution = 1.0f;
             bodies.push_back(wall_left);
         }
 
@@ -488,6 +496,7 @@ public:
             wall_right.pos = { 800.0f, 400.0f };
             wall_right.collider.type = COLLIDER_TYPE_PLANE;
             wall_right.collider.normal = Vector2UnitX * -1.0f;
+			wall_right.coeff_restitution = 1.0f;
             bodies.push_back(wall_right);
         }
 
@@ -496,6 +505,7 @@ public:
             wall_top.pos = { 400.0f, 0.0f };
             wall_top.collider.type = COLLIDER_TYPE_PLANE;
             wall_top.collider.normal = Vector2UnitY;
+			wall_top.coeff_restitution = 1.0f;
             bodies.push_back(wall_top);
         }
 
@@ -504,6 +514,7 @@ public:
             wall_bottom.pos = { 400.0f, 800.0f };
             wall_bottom.collider.type = COLLIDER_TYPE_PLANE;
             wall_bottom.collider.normal = Vector2UnitY * -1.0f;
+			wall_bottom.coeff_restitution = 1.0f;// im just trying different values for now
             bodies.push_back(wall_bottom);
         }
     }
@@ -534,6 +545,8 @@ public:
             circle_light.color.g = GetRandomValue(0, 255);
             circle_light.color.b = GetRandomValue(0, 255);
             circle_light.color.a = 255;
+            circle_light.coeff_restitution = 0.6f;
+            circle_light.coeff_friction = 0.2f;  
             bodies.push_back(circle_light);
         }
 
@@ -704,6 +717,191 @@ private:
     std::vector<PhysicsBody> bodies;
 };
 
+class PoolBallScene : public Scene
+{
+public:
+
+    void Load() final
+    {
+        // add stationary ball and one moving ball
+		PhysicsBody StationaryBall{};
+		StationaryBall.pos = { 400.0f, 400.0f };
+		StationaryBall.mass_inverse = 1.0f / 2.0f;
+		StationaryBall.coeff_restitution = 0.9f;
+		StationaryBall.collider.type = COLLIDER_TYPE_CIRCLE;
+		StationaryBall.collider.radius = 20.0f;
+		StationaryBall.drag = 1.0f;
+		StationaryBall.gravity_scale = 0.0f;
+		StationaryBall.vel = { 0.0f, 0.0f };
+        // make the balls colors red
+		StationaryBall.color.r = 255;
+		StationaryBall.color.g = 0;
+		StationaryBall.color.b = 0;
+		StationaryBall.color.a = 255;
+		StationaryBall.mass_inverse = 1.0f / 2.0f;
+		StationaryBall.coeff_friction = 0.2f;
+		bodies.push_back(StationaryBall);
+
+		PhysicsBody MovingBall{};
+		MovingBall.pos = { 200.0f, 400.0f };
+		MovingBall.mass_inverse = 1.0f / 2.0f;
+		MovingBall.coeff_restitution = 0.9f;
+		MovingBall.collider.type = COLLIDER_TYPE_CIRCLE;
+		MovingBall.collider.radius = 20.0f;
+		MovingBall.drag = 1.0f;
+		MovingBall.gravity_scale = 0.0f;
+		MovingBall.vel = { 100.0f, 0.0f };
+		// make the balls colors blue
+		MovingBall.color.r = 0;
+		MovingBall.color.g = 0;
+		MovingBall.color.b = 255;
+		MovingBall.color.a = 255;
+		MovingBall.mass_inverse = 1.0f / 2.0f;
+		MovingBall.coeff_friction = 0.2f;
+		bodies.push_back(MovingBall);
+
+
+        {
+
+            PhysicsBody wall_left{};
+            wall_left.pos = { 0.0f, 400.0f };
+            wall_left.collider.type = COLLIDER_TYPE_PLANE;
+            wall_left.collider.normal = Vector2UnitX;
+            wall_left.coeff_restitution = 1.0f;
+			wall_left.color.r = 255;
+            wall_left.color.g = 0;
+			wall_left.color.b = 0;
+			wall_left.color.a = 255;
+            bodies.push_back(wall_left);
+        }
+
+        {
+            PhysicsBody wall_right{};
+            wall_right.pos = { 800.0f, 400.0f };
+            wall_right.collider.type = COLLIDER_TYPE_PLANE;
+            wall_right.collider.normal = Vector2UnitX * -1.0f;
+            wall_right.coeff_restitution = 1.0f;
+			wall_right.color.r = 255;
+            wall_right.color.g = 0;
+			wall_right.color.b = 0;
+			wall_right.color.a = 255;
+            bodies.push_back(wall_right);
+        }
+
+        {
+            PhysicsBody wall_top{};
+            wall_top.pos = { 400.0f, 0.0f };
+            wall_top.collider.type = COLLIDER_TYPE_PLANE;
+            wall_top.collider.normal = Vector2UnitY;
+            wall_top.coeff_restitution = 1.0f;
+			wall_top.color.r = 255;
+            wall_top.color.g = 0;
+			wall_top.color.b = 0;
+			wall_top.color.a = 255;
+
+            bodies.push_back(wall_top);
+        }
+
+        {
+            PhysicsBody wall_bottom{};
+            wall_bottom.pos = { 400.0f, 800.0f };
+            wall_bottom.collider.type = COLLIDER_TYPE_PLANE;
+            wall_bottom.collider.normal = Vector2UnitY * -1.0f;
+            wall_bottom.coeff_restitution = 1.0f;// im just trying different values for now
+			wall_bottom.color.r = 255;
+			wall_bottom.color.g = 0;
+			wall_bottom.color.b = 0;
+			wall_bottom.color.a = 255;
+            bodies.push_back(wall_bottom);
+        }
+
+        /*{
+			// need a plane that is in the middle of the screen to keep the balls from falling down
+			PhysicsBody PlayingField{};
+			PlayingField.pos = { 400.0f, 400.0f };
+			
+			PlayingField.color.r = 0;
+			PlayingField.color.g = 255;
+			PlayingField.color.b = 0;
+			PlayingField.color.a = 255;
+			PlayingField.coeff_restitution = 1.0f;
+			PlayingField.collider.type = COLLIDER_TYPE_PLANE;
+            PlayingField.collider.normal = Vector2UnitY * -1.0f;
+            bodies.push_back(PlayingField);
+        }*/
+        
+
+        /*
+        * circle_light.pos = { 400.0f, 400.0f };
+            circle_light.vel = Vector2Rotate(Vector2UnitY * -1.0f, GetRandomValue(-60, 60) * DEG2RAD) * 100.0f;
+            circle_light.mass_inverse = 1.0f;
+            circle_light.gravity_scale = 1.0f;
+            circle_light.drag = 1.0f;
+            circle_light.collider.type = COLLIDER_TYPE_CIRCLE;
+            circle_light.collider.radius = 20.0f;
+            circle_light.color.r = GetRandomValue(0, 255);
+            circle_light.color.g = GetRandomValue(0, 255);
+            circle_light.color.b = GetRandomValue(0, 255);
+            circle_light.color.a = 255;
+            circle_light.coeff_restitution = 0.6f;
+            circle_light.coeff_friction = 0.2f;  
+        
+        
+        
+        
+        */
+		
+
+    }
+
+	void Unload() final
+	{
+		bodies.clear();
+	}
+
+	void Update(float dt) final
+	{
+		for (PhysicsBody& body : bodies)
+		{
+			body.collision = false;
+			UpdateMotion(&body, dt);
+		}
+		std::vector<HitPair> hits = DetectCollisions(bodies);
+		ResolveCollisions(hits);
+		// "Hack" to see velocity-resolution in action.
+		// Filling in the "Velocity resolution" section for LE7 should remove the need for such hacks!
+		/*for (HitPair hit : hits)
+		{
+			if (hit.b->collider.type == COLLIDER_TYPE_PLANE)
+			{
+				hit.a->vel = Vector2Reflect(hit.a->vel, Vector2Normalize(hit.mtv));
+			}
+			else
+			{
+				hit.a->vel *= -1.0f;
+				hit.b->vel *= -1.0f;
+			}
+		}*/
+	}
+
+	void Draw() final
+	{
+		for (PhysicsBody& body : bodies)
+		{
+			DrawBody(body, body.color);
+		}
+	}
+
+
+private:
+	std::vector<PhysicsBody> bodies;
+
+
+};
+
+
+
+
 int main()
 {
     InitWindow(800, 800, "Physics-1");
@@ -716,6 +914,7 @@ int main()
     scene_names[SCENE_BALL_PIT] = "Ball Pit";
     scene_names[SCENE_FRICTION] = "Friction Test (LE6)";
     scene_names[SCENE_IMPULSE] = "Impulse Test (LE7)";
+	scene_names[SCENE_POOL_BALLS] = "Pool Balls (LE7)";
 
     Scene* scenes[SCENE_COUNT];
     scenes[SCENE_CIRCLES] = new CircleTestScene;
@@ -723,6 +922,7 @@ int main()
     scenes[SCENE_BALL_PIT] = new BallPitScene;
     scenes[SCENE_FRICTION] = new FrictionScene;
     scenes[SCENE_IMPULSE] = new ImpulseScene;
+	scenes[SCENE_POOL_BALLS] = new PoolBallScene;
 
     int scene_index = SCENE_COUNT - 1;
     scenes[scene_index]->Load();
