@@ -322,6 +322,7 @@ enum SceneType : int
     SCENE_FRICTION,
     SCENE_IMPULSE,
 	SCENE_POOL_BALLS,
+	SCENE_GALILEAN_CANNON,
     //SCENE_AABB,       <-- Lab Exercise 8
     SCENE_COUNT
 };
@@ -723,9 +724,9 @@ public:
 
     void Load() final
     {
-        // add stationary ball and one moving ball
+        
 		PhysicsBody StationaryBall{};
-		StationaryBall.pos = { 400.0f, 780.0f };
+		StationaryBall.pos = { 400.0f, 780.0f };// just a little bit above to prevent clipping with the wall lol
 		StationaryBall.mass_inverse = 1.0f / 2.0f;
 		StationaryBall.coeff_restitution = 0.9f;
 		StationaryBall.collider.type = COLLIDER_TYPE_CIRCLE;
@@ -733,7 +734,7 @@ public:
 		StationaryBall.drag = 1.0f;
 		StationaryBall.gravity_scale = 1.0f;
 		StationaryBall.vel = { 0.0f, 0.0f };
-        // make the balls colors red
+        
 		StationaryBall.color.r = 255;
 		StationaryBall.color.g = 0;
 		StationaryBall.color.b = 0;
@@ -750,8 +751,8 @@ public:
 		MovingBall.collider.radius = 20.0f;
 		MovingBall.drag = 1.0f;
 		MovingBall.gravity_scale = 1.0f;
-		MovingBall.vel = { 100.0f, 0.0f };
-		// make the balls colors blue
+		MovingBall.vel = { 120.0f, 0.0f };
+		
 		MovingBall.color.r = 0;
 		MovingBall.color.g = 0;
 		MovingBall.color.b = 255;
@@ -865,6 +866,89 @@ private:
 
 };
 
+class GalileanCannonScene : public Scene
+{
+
+public:
+	void Load() final
+	{
+		PhysicsBody golfBall{};
+		golfBall.pos = { 400.0f, 400.0f };
+		golfBall.mass_inverse = 1.0f / 0.04f; // the golf ball weighs 0.04 kg, so its inverse mass is 1/0.04
+		golfBall.coeff_restitution = 0.9f;
+		golfBall.collider.type = COLLIDER_TYPE_CIRCLE;
+		golfBall.collider.radius = 20.0f;
+		golfBall.drag = 1.0f;
+		golfBall.gravity_scale = 1.0f;
+		golfBall.vel = { 0.0f, 0.0f };
+		golfBall.color.r = 0;
+		golfBall.color.g = 255;// the golf ball is green
+		golfBall.color.b = 0;
+		golfBall.color.a = 255;
+		golfBall.coeff_friction = 0.1f;
+        
+		bodies.push_back(golfBall);
+
+
+		PhysicsBody basketball{};
+		basketball.pos = { 400.0f, 600.0f };
+		basketball.mass_inverse = 1.0f / 0.6f;//made the basketball heavier than the golf ball as in the video 
+		basketball.coeff_restitution = 0.9f;
+		basketball.collider.type = COLLIDER_TYPE_CIRCLE;
+		basketball.collider.radius = 30.0f;
+		basketball.drag = 1.0f;
+		basketball.gravity_scale = 1.0f;
+		basketball.vel = { 0.0f, 0.0f };
+		basketball.color.r = 255;
+		basketball.color.g = 0;
+		basketball.color.b = 0;
+		basketball.color.a = 255;
+		basketball.coeff_friction = 0.1f;
+		bodies.push_back(basketball);
+
+
+		PhysicsBody wall_bottom{};
+        wall_bottom.pos = { 400.0f, 800.0f };
+        wall_bottom.collider.type = COLLIDER_TYPE_PLANE;
+        wall_bottom.collider.normal = Vector2UnitY * -1.0f;
+        wall_bottom.coeff_restitution = 0.9f;// im just trying different values for now
+        wall_bottom.color.r = 255;
+        wall_bottom.color.g = 0;
+        wall_bottom.color.b = 0;
+        wall_bottom.color.a = 255;
+        wall_bottom.coeff_friction = 0.1f;
+        bodies.push_back(wall_bottom);
+	}
+
+	void Unload() final
+	{
+		bodies.clear();
+	}
+
+	void Update(float dt) final
+	{
+		for (PhysicsBody& body : bodies)
+		{
+			body.collision = false;
+			UpdateMotion(&body, dt);
+		}
+		std::vector<HitPair> hits = DetectCollisions(bodies);
+		ResolveCollisions(hits);
+	}
+
+
+	void Draw() final
+	{
+		for (PhysicsBody& body : bodies)
+		{
+			DrawBody(body, body.color);
+		}
+	}
+private:
+	std::vector<PhysicsBody> bodies;
+
+}; 
+
 
 
 
@@ -881,6 +965,7 @@ int main()
     scene_names[SCENE_FRICTION] = "Friction Test (LE6)";
     scene_names[SCENE_IMPULSE] = "Impulse Test (LE7)";
 	scene_names[SCENE_POOL_BALLS] = "Pool Balls (LE7)";
+	scene_names[SCENE_GALILEAN_CANNON] = "Galilean Cannon (LE7)";
 
     Scene* scenes[SCENE_COUNT];
     scenes[SCENE_CIRCLES] = new CircleTestScene;
@@ -889,6 +974,7 @@ int main()
     scenes[SCENE_FRICTION] = new FrictionScene;
     scenes[SCENE_IMPULSE] = new ImpulseScene;
 	scenes[SCENE_POOL_BALLS] = new PoolBallScene;
+	scenes[SCENE_GALILEAN_CANNON] = new GalileanCannonScene;
 
     int scene_index = SCENE_COUNT - 1;
     scenes[scene_index]->Load();
