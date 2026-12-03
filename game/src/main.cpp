@@ -201,6 +201,10 @@ void ResolveCollisions(std::vector<HitPair> hits)
 		float invMass1 = hit.a->mass_inverse;
 		float invMass2 = hit.b->mass_inverse;
 		float invMassSum = invMass1 + invMass2;
+      
+
+
+
         if (invMassSum == 0.0f) 
         {
             continue;
@@ -544,7 +548,7 @@ public:
 
         // "Hack" to see velocity-resolution in action.
         // Filling in the "Velocity resolution" section for LE7 should remove the need for such hacks!
-        for (HitPair hit : hits)
+        /*for (HitPair hit : hits)
         {
             if (hit.b->collider.type == COLLIDER_TYPE_PLANE)
             {
@@ -555,7 +559,7 @@ public:
                 hit.a->vel *= -1.0f;
                 hit.b->vel *= -1.0f;
             }
-        }
+        }*/
     }
 
     void Draw() final
