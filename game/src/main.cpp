@@ -725,13 +725,13 @@ public:
     {
         // add stationary ball and one moving ball
 		PhysicsBody StationaryBall{};
-		StationaryBall.pos = { 400.0f, 400.0f };
+		StationaryBall.pos = { 400.0f, 780.0f };
 		StationaryBall.mass_inverse = 1.0f / 2.0f;
 		StationaryBall.coeff_restitution = 0.9f;
 		StationaryBall.collider.type = COLLIDER_TYPE_CIRCLE;
 		StationaryBall.collider.radius = 20.0f;
 		StationaryBall.drag = 1.0f;
-		StationaryBall.gravity_scale = 0.0f;
+		StationaryBall.gravity_scale = 1.0f;
 		StationaryBall.vel = { 0.0f, 0.0f };
         // make the balls colors red
 		StationaryBall.color.r = 255;
@@ -743,20 +743,20 @@ public:
 		bodies.push_back(StationaryBall);
 
 		PhysicsBody MovingBall{};
-		MovingBall.pos = { 200.0f, 400.0f };
+		MovingBall.pos = { 200.0f, 780.0f };
 		MovingBall.mass_inverse = 1.0f / 2.0f;
 		MovingBall.coeff_restitution = 0.9f;
 		MovingBall.collider.type = COLLIDER_TYPE_CIRCLE;
 		MovingBall.collider.radius = 20.0f;
 		MovingBall.drag = 1.0f;
-		MovingBall.gravity_scale = 0.0f;
+		MovingBall.gravity_scale = 1.0f;
 		MovingBall.vel = { 100.0f, 0.0f };
 		// make the balls colors blue
 		MovingBall.color.r = 0;
 		MovingBall.color.g = 0;
 		MovingBall.color.b = 255;
 		MovingBall.color.a = 255;
-		MovingBall.mass_inverse = 1.0f / 2.0f;
+		MovingBall.mass_inverse = 1.0f / 4.0f;
 		MovingBall.coeff_friction = 0.2f;
 		bodies.push_back(MovingBall);
 
@@ -767,7 +767,7 @@ public:
             wall_left.pos = { 0.0f, 400.0f };
             wall_left.collider.type = COLLIDER_TYPE_PLANE;
             wall_left.collider.normal = Vector2UnitX;
-            wall_left.coeff_restitution = 1.0f;
+            wall_left.coeff_restitution = 0.9f;
 			wall_left.color.r = 255;
             wall_left.color.g = 0;
 			wall_left.color.b = 0;
@@ -780,7 +780,7 @@ public:
             wall_right.pos = { 800.0f, 400.0f };
             wall_right.collider.type = COLLIDER_TYPE_PLANE;
             wall_right.collider.normal = Vector2UnitX * -1.0f;
-            wall_right.coeff_restitution = 1.0f;
+            wall_right.coeff_restitution = 0.9f;
 			wall_right.color.r = 255;
             wall_right.color.g = 0;
 			wall_right.color.b = 0;
@@ -793,11 +793,12 @@ public:
             wall_top.pos = { 400.0f, 0.0f };
             wall_top.collider.type = COLLIDER_TYPE_PLANE;
             wall_top.collider.normal = Vector2UnitY;
-            wall_top.coeff_restitution = 1.0f;
+            wall_top.coeff_restitution = 0.9f;
 			wall_top.color.r = 255;
             wall_top.color.g = 0;
 			wall_top.color.b = 0;
 			wall_top.color.a = 255;
+			wall_top.coeff_friction = 0.2f;
 
             bodies.push_back(wall_top);
         }
@@ -807,51 +808,16 @@ public:
             wall_bottom.pos = { 400.0f, 800.0f };
             wall_bottom.collider.type = COLLIDER_TYPE_PLANE;
             wall_bottom.collider.normal = Vector2UnitY * -1.0f;
-            wall_bottom.coeff_restitution = 1.0f;// im just trying different values for now
+            wall_bottom.coeff_restitution = 0.9f;// im just trying different values for now
 			wall_bottom.color.r = 255;
 			wall_bottom.color.g = 0;
 			wall_bottom.color.b = 0;
 			wall_bottom.color.a = 255;
+			wall_bottom.coeff_friction = 0.008f;
             bodies.push_back(wall_bottom);
         }
 
-        /*{
-			// need a plane that is in the middle of the screen to keep the balls from falling down
-			PhysicsBody PlayingField{};
-			PlayingField.pos = { 400.0f, 400.0f };
-			
-			PlayingField.color.r = 0;
-			PlayingField.color.g = 255;
-			PlayingField.color.b = 0;
-			PlayingField.color.a = 255;
-			PlayingField.coeff_restitution = 1.0f;
-			PlayingField.collider.type = COLLIDER_TYPE_PLANE;
-            PlayingField.collider.normal = Vector2UnitY * -1.0f;
-            bodies.push_back(PlayingField);
-        }*/
-        
-
-        /*
-        * circle_light.pos = { 400.0f, 400.0f };
-            circle_light.vel = Vector2Rotate(Vector2UnitY * -1.0f, GetRandomValue(-60, 60) * DEG2RAD) * 100.0f;
-            circle_light.mass_inverse = 1.0f;
-            circle_light.gravity_scale = 1.0f;
-            circle_light.drag = 1.0f;
-            circle_light.collider.type = COLLIDER_TYPE_CIRCLE;
-            circle_light.collider.radius = 20.0f;
-            circle_light.color.r = GetRandomValue(0, 255);
-            circle_light.color.g = GetRandomValue(0, 255);
-            circle_light.color.b = GetRandomValue(0, 255);
-            circle_light.color.a = 255;
-            circle_light.coeff_restitution = 0.6f;
-            circle_light.coeff_friction = 0.2f;  
-        
-        
-        
-        
-        */
-		
-
+       
     }
 
 	void Unload() final
