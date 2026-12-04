@@ -537,7 +537,7 @@ public:
             PhysicsBody circle_light{};
             circle_light.pos = { 400.0f, 400.0f };
             circle_light.vel = Vector2Rotate(Vector2UnitY * -1.0f, GetRandomValue(-60, 60) * DEG2RAD) * 100.0f;
-            circle_light.mass_inverse = 1.0f;
+			circle_light.mass_inverse = 1.0 / 0.2f;// this makes the circle weight 0.2 kg, so its inverse mass is 1/0.2
             circle_light.gravity_scale = 1.0f;
             circle_light.drag = 1.0f;
             circle_light.collider.type = COLLIDER_TYPE_CIRCLE;
@@ -546,8 +546,8 @@ public:
             circle_light.color.g = GetRandomValue(0, 255);
             circle_light.color.b = GetRandomValue(0, 255);
             circle_light.color.a = 255;
-            circle_light.coeff_restitution = 0.6f;
-            circle_light.coeff_friction = 0.2f;  
+			circle_light.coeff_restitution = 1.0f;// this makes the circle bouncy, so it will bounce off the walls and other circles
+            circle_light.coeff_friction = 0.05f;  
             bodies.push_back(circle_light);
         }
 
